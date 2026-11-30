@@ -282,7 +282,7 @@ class WC_Gateway_Braspag_CreditCard_JustClick extends WC_Gateway_Braspag_CreditC
             $payment_data['InitiatedTransactionIndicator'] = $InitiatedTransactionIndicator;
         }
 
-        $payment_data = [
+        $payment_data = array_merge($payment_data, [
             "Provider" => $provider,
             "Type" => "CreditCard",
             "Amount" => intval($order->get_total() * 100),
@@ -296,7 +296,7 @@ class WC_Gateway_Braspag_CreditCard_JustClick extends WC_Gateway_Braspag_CreditC
             "DoSplit" => false,
             "CreditCard" => $card_data,
 		    "ExtraDataCollection" => json_decode(json_encode($this->extra_data_collection), true)
-        ];
+        ]);
 
         return apply_filters('wc_gateway_braspag_pagador_request_creditcard_payment_builder', $payment_data, $order, $checkout, $cart);
     }

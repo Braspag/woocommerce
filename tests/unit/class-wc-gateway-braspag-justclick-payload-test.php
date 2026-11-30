@@ -119,4 +119,24 @@ class WC_Gateway_Braspag_JustClick_Payload_Test extends TestCase
     {
         $this->assertArrayHasKey('ExternalAuthentication', $this->build_3ds('braspag_creditcard'));
     }
+
+    public function test_justclick_keeps_partner_soft_descriptor_and_indicator()
+    {
+        $gateway = $this->gateway('WC_Gateway_Braspag_CreditCard_JustClick', array(
+            'soft_descriptor' => 'LOJA',
+            'extra_data_collection' => array(),
+        ));
+
+        $payload = $gateway->braspag_pagador_creditcard_justclick_payment_request_builder(
+            array(),
+            $this->order('braspag_creditcard_justclick'),
+            $this->checkout(),
+            null
+        );
+
+        $this->assertSame('WOO', $payload['Partner']);
+        $this->assertSame('LOJA', $payload['SoftDescriptor']);
+        $this->assertSame('CredentialsOnFile', $payload['InitiatedTransactionIndicator']['Subcategory']);
+        $this->assertFalse($payload['Authenticate']);
+    }
 }
