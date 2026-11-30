@@ -2,14 +2,14 @@
 
 use PHPUnit\Framework\TestCase;
 
-if (!function_exists('apply_filters')) {
+if (function_exists('apply_filters') === false) {
     function apply_filters($tag, $value)
     {
         return $value;
     }
 }
 
-if (!class_exists('WC_Gateway_Braspag')) {
+if (class_exists('WC_Gateway_Braspag') === false) {
     class WC_Gateway_Braspag
     {
         protected function get_logged_in_customer_id()
@@ -24,7 +24,7 @@ if (!class_exists('WC_Gateway_Braspag')) {
     }
 }
 
-if (!class_exists('WC_Braspag_Payment_Tokens')) {
+if (class_exists('WC_Braspag_Payment_Tokens') === false) {
     class WC_Braspag_Payment_Tokens
     {
         public static function get_customer_token()
@@ -53,7 +53,7 @@ class WC_Gateway_Braspag_JustClick_Payload_Test extends TestCase
 
         foreach ($properties as $name => $value) {
             // soft_descriptor não é declarada na classe (propriedade dinâmica).
-            if (!$reflection->hasProperty($name)) {
+            if ($reflection->hasProperty($name) === false) {
                 $gateway->$name = $value;
                 continue;
             }
