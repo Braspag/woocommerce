@@ -925,6 +925,12 @@ class WC_Gateway_Braspag_CreditCard extends WC_Gateway_Braspag
             return $payment_data;
         }
 
+        // O JustClick herda esta classe e dispara o mesmo filtro genérico, mas
+        // não aceita autenticação externa: o nó não pode ser enviado.
+        if ('braspag_creditcard' !== $order->get_payment_method()) {
+            return $payment_data;
+        }
+
         $failureType = (string) $checkout->get_value('bpmpi_v3_failure_type');
         $authenticated = true;
 
