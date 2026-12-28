@@ -204,15 +204,24 @@ Braspag.prototype = {
 
 	registerCardType: function () {
 		let self = this;
-                jQuery('body').on('keyup', '.wc-credit-card-form-braspag-card-number', function () {
-                        let cardNumber = jQuery(this).val();
-                        let card = self.getCardInfoFromNumber(cardNumber);
-
-			if (card != undefined) {
-				jQuery(this).attr('class', 'input-text wc-credit-card-form-braspag-card-number').addClass(card.type);
-				jQuery('.wc-credit-card-form-card-type').val(card.typeName);
-			}
+		// `input` e `change` cobrem colar com o mouse e preenchimento automático,
+		// que não disparam `keyup`.
+		jQuery('body').on('keyup input change', '.wc-credit-card-form-braspag-card-number', function () {
+			self.syncCardType(this);
 		});
+	},
+
+	syncCardType: function (input) {
+		let card = this.getCardInfoFromNumber(jQuery(input).val());
+		// Cada formulário (crédito/débito) tem o seu próprio campo de bandeira.
+		let typeField = jQuery('#' + input.id.replace(/-card-number$/, '-card-type'));
+
+		if (card != undefined) {
+			jQuery(input).attr('class', 'input-text wc-credit-card-form-braspag-card-number').addClass(card.type);
+			typeField.val(card.typeName);
+		} else {
+			typeField.val('');
+		}
 	},
 
 	formatCreditCardNumber: function () {
@@ -286,6 +295,8 @@ Braspag.prototype = {
 
 		try {
 			this.blockElement(checkout_payment_element);
+
+			jQuery('.wc-credit-card-form-braspag-card-number').each((index, input) => this.syncCardType(input));
 
 			if ((creditCardSelected || debitCardSelected) && typeof bpmpi != "undefined" && bpmpi.isBpmpiEnabled()) {
 				await bpmpi.placeOrder(form);

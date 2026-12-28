@@ -181,3 +181,11 @@
 = 2.3.5.49 - 2026-11-30 =
 * Fix JustClick sending an empty Payment.ExternalAuthentication node when 3DS is enabled on credit card (the node is now sent only for the credit card method)
 * Fix JustClick dropping Partner, SoftDescriptor (when configured) and InitiatedTransactionIndicator (Mastercard) from the authorization request
+
+= 2.3.5.50 - 2026-12-27 =
+* Fix card brand not being detected when the number is pasted or autofilled
+* Fix empty card brand: it is now derived from the card number on the server
+* Fix orders being sent to Pagador without brand or provider ("[129] Affiliation not found"); the shopper now gets a clear message
+* Fix JustClick provider: it now uses the saved card brand
+* Security: mask card data and credentials in the log and stop logging the OAuth client secret
+* Fix the log being written with the "Debug" option disabled
