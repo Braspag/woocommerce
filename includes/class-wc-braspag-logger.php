@@ -41,6 +41,29 @@ class WC_Braspag_Logger
 	}
 
 	/**
+	 * Mascara dados de cartão e credenciais antes de gravar no log. Cobre a
+	 * saída de print_r() e JSON.
+	 *
+	 * @param string $message
+	 * @return string
+	 */
+	public static function mask_sensitive($message)
+	{
+		$secrets = 'merchant_?key|client_?secret|security_?code|cvv|cvc|password|authorization|access_?token|card_?token|payment_?token';
+
+		$patterns = array(
+			// print_r: "[Chave] => valor" (preserva o esquema Basic/Bearer).
+			'/(\[(?:' . $secrets . ')\] => (?:(?:Basic|Bearer) )?)(?!Array\b|stdClass\b|(?:Basic|Bearer) |[^\r\n]*\*\*\*)[^\r\n]+/i' => '$1***',
+			// JSON: "chave":"valor".
+			'/("(?:' . $secrets . ')"\s*:\s*")(?:[^"\\\\]|\\\\.)*(")/i' => '$1***$2',
+			// Número do cartão: mantém os 6 primeiros e os 4 últimos.
+			'/(\[card_?number\] => |"card_?number"\s*:\s*")((?:\d ?){6})(?:\d ?){2,9}((?:\d ?){3}\d)/i' => '$1$2******$3',
+		);
+
+		return preg_replace(array_keys($patterns), array_values($patterns), (string) $message);
+	}
+
+	/**
 	 * @param $message
 	 * @param null $start_time
 	 * @param null $end_time
@@ -60,13 +83,13 @@ class WC_Braspag_Logger
 				}
 			}
 
-			$settings = get_option('woocommerce_braspag_settings');
-
-			if (empty($settings) || isset($settings['logging']) && 'yes' !== $settings['logging']) {
+			if (self::is_logging_enabled() === FALSE) {
 				return;
 			}
 
+			$settings = get_option('woocommerce_braspag_settings');
 			$env_line = self::get_env_debug_line($settings);
+			$message = self::mask_sensitive($message);
 
 			if (!is_null($start_time)) {
 

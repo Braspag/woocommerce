@@ -314,7 +314,7 @@ class WC_Gateway_Braspag_DebitCard extends WC_Gateway_Braspag
 
         $message = __('Debit Card Payment Failure.', 'woocommerce-braspag');
 
-        $cardType = (string) $checkout->get_value('braspag_debitcard-card-type');
+        $cardType = $this->get_checkout_card_brand($checkout, 'braspag_debitcard');
         $provider = (string) $this->get_braspag_payment_provider($cardType, $this->test_mode);
         $isCielo = (bool) preg_match('#cielo#i', $provider);
 
@@ -439,11 +439,13 @@ class WC_Gateway_Braspag_DebitCard extends WC_Gateway_Braspag
             "Holder" => $checkout->get_value('braspag_debitcard-card-holder'),
             "ExpirationDate" => $card_expiration_date,
             "SecurityCode" => $checkout->get_value('braspag_debitcard-card-cvc'),
-            "Brand" => $checkout->get_value('braspag_debitcard-card-type')
+            "Brand" => $this->get_checkout_card_brand($checkout, 'braspag_debitcard')
         ];
 
-        $card_type = $checkout->get_value('braspag_debitcard-card-type');
+        $card_type = $card_data['Brand'];
         $provider = $this->get_braspag_payment_provider($card_type, $this->test_mode);
+
+        $this->assert_card_brand_and_provider($card_type, $provider);
 
         // 3DS-07: 'no' é truthy em PHP, então a comparação anterior
         // ($this->auth3ds20_mpi_is_active ? true : false) resultava sempre em
@@ -492,7 +494,7 @@ class WC_Gateway_Braspag_DebitCard extends WC_Gateway_Braspag
         $authenticated = true;
 
         if ($failureType !== '' && $failureType !== '0') {
-            $cardType = (string) $checkout->get_value('braspag_debitcard-card-type');
+            $cardType = $this->get_checkout_card_brand($checkout, 'braspag_debitcard');
             $provider = (string) $this->get_braspag_payment_provider($cardType, $this->test_mode);
             $isCielo = (bool) preg_match('#cielo#i', $provider);
 

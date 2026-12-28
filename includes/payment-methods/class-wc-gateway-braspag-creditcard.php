@@ -471,7 +471,7 @@ class WC_Gateway_Braspag_CreditCard extends WC_Gateway_Braspag
 
         $message = __('Credit Card Payment Failure.', 'woocommerce-braspag');
 
-        $cardType = (string) $checkout->get_value('braspag_creditcard-card-type');
+        $cardType = $this->get_checkout_card_brand($checkout, 'braspag_creditcard');
         $provider = (string) $this->get_braspag_payment_provider($cardType, $this->test_mode);
         $isCielo = (bool) preg_match('#cielo#i', $provider);
 
@@ -578,7 +578,7 @@ class WC_Gateway_Braspag_CreditCard extends WC_Gateway_Braspag
         }
 
         $customer_wants_to_save_card = $checkout->get_value('wc-braspag_creditcard-new-payment-method') == 'true';
-        $brandCard = $checkout->get_value('braspag_creditcard-card-type');
+        $brandCard = $this->get_checkout_card_brand($checkout, 'braspag_creditcard');
 
         $card_data = [
             "Holder" => $checkout->get_value('braspag_creditcard-card-holder'),
@@ -615,8 +615,9 @@ class WC_Gateway_Braspag_CreditCard extends WC_Gateway_Braspag
 
         $payment_data['Partner'] = "WOO";
 
-        $provider = $this
-            ->get_braspag_payment_provider($checkout->get_value('braspag_creditcard-card-type'), $this->test_mode);
+        $provider = $this->get_braspag_payment_provider($brandCard, $this->test_mode);
+
+        $this->assert_card_brand_and_provider($brandCard, $provider);
 
         if (isset($this->soft_descriptor) && !empty($this->soft_descriptor)) {
             $payment_data['SoftDescriptor'] = $this->soft_descriptor;
@@ -935,7 +936,7 @@ class WC_Gateway_Braspag_CreditCard extends WC_Gateway_Braspag
         $authenticated = true;
 
         if ($failureType !== '' && $failureType !== '0') {
-            $cardType = (string) $checkout->get_value('braspag_creditcard-card-type');
+            $cardType = $this->get_checkout_card_brand($checkout, 'braspag_creditcard');
             $provider = (string) $this->get_braspag_payment_provider($cardType, $this->test_mode);
             $isCielo = (bool) preg_match('#cielo#i', $provider);
 
