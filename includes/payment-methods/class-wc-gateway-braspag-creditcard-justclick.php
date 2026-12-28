@@ -271,7 +271,7 @@ class WC_Gateway_Braspag_CreditCard_JustClick extends WC_Gateway_Braspag_CreditC
 
         $payment_data['Partner'] = "WOO";
 
-        $card_type = $checkout->get_value('braspag_creditcard-card-type');
+        $card_type = $brandCard; // cartão salvo: a bandeira vem do token
         $provider = $this->get_braspag_payment_provider($card_type, $this->test_mode);
 
         if (isset($this->soft_descriptor) && !empty($this->soft_descriptor)) {

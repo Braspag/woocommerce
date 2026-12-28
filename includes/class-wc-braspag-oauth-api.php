@@ -92,7 +92,6 @@ class WC_Braspag_OAuth_API
      */
     public static function get_authorization($client_id, $client_secret)
     {
-        WC_Braspag_Logger::log("Info: OAuth Concat " . print_r($client_id.':'.$client_secret, true));
 
         return base64_encode($client_id . ":" . $client_secret);
     }

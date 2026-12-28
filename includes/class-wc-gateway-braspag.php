@@ -650,6 +650,42 @@ class WC_Gateway_Braspag extends WC_Braspag_Payment_Gateway
     }
 
     /**
+     * Bandeira enviada pelo checkout; se vier vazia, deduz pelo número do cartão.
+     *
+     * @param WC_Checkout $checkout
+     * @param string $prefix `braspag_creditcard` ou `braspag_debitcard`.
+     * @return string
+     */
+    public function get_checkout_card_brand($checkout, $prefix)
+    {
+        $brand = (string) $checkout->get_value($prefix . '-card-type');
+
+        if ('' !== $brand) {
+            return $brand;
+        }
+
+        return WC_Braspag_Card_Brand::detect($checkout->get_value($prefix . '-card-number'));
+    }
+
+    /**
+     * Impede o envio ao Pagador de uma venda sem bandeira ou sem provider
+     * (recusada lá com "[129] Affiliation not found").
+     *
+     * @throws WC_Braspag_Exception
+     */
+    public function assert_card_brand_and_provider($brand, $provider)
+    {
+        if ('' !== (string) $brand && '' !== (string) $provider) {
+            return;
+        }
+
+        throw new WC_Braspag_Exception(
+            "Bandeira/provider não identificados. Brand: '{$brand}' | Provider: '{$provider}'",
+            __('Não foi possível identificar a bandeira do cartão ou ela não é aceita. Confira o número ou use outro cartão.', 'woocommerce-braspag')
+        );
+    }
+
+    /**
      * @param $card_type
      * @param $testMode
      * @return mixed|string
