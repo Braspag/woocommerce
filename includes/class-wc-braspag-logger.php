@@ -83,7 +83,7 @@ class WC_Braspag_Logger
 				}
 			}
 
-			if (!self::is_logging_enabled()) {
+			if (self::is_logging_enabled() === FALSE) {
 				return;
 			}
 

@@ -1,5 +1,5 @@
 <?php
-if (!defined('ABSPATH')) {
+if (defined('ABSPATH') === FALSE) {
     exit;
 }
 
@@ -45,7 +45,7 @@ class WC_Braspag_Card_Brand
         foreach (self::$cards as $card) {
             list($brand, $regex, $patterns) = $card;
 
-            if ('' !== $regex && preg_match('/' . $regex . '/', $number)) {
+            if ('' !== $regex && preg_match('/' . $regex . '/', $number) === 1) {
                 return $brand;
             }
 
